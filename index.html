@@ -117,7 +117,7 @@ tr.r:hover{background:var(--ac2);cursor:pointer}
 <div class="bar"><button id="shd">Download QR image</button><button class="hide" id="ins">📲 Install on this device</button><span class="mu" id="shm"></span></div>
 <div id="bkw"><h2 style="margin-top:18px">Give the team the same data (backup file)</h2>
 <div class="mu" style="margin-bottom:8px">Each phone keeps its own copy of the data. Download a backup (all prices, categories, hide list and users), share it with your team, and they restore it on their phone. On a new phone, sign in as admin, restore the backup here, then sign out so the teammate can sign in with their own login. Share the file privately, it contains your users’ scrambled passwords.</div>
-<div class="bar"><button class="p" id="bkd">Download backup</button><label class="btn" id="bkr" for="bkf">Restore backup</label><input type="file" id="bkf" class="fi"><span class="mu" id="bkm"></span></div></div></div>
+<div class="tip" style="margin-bottom:10px"><b>Shared data for all phones:</b> press <b>Download data.json</b>, upload that file to your GitHub repo (same folder as index.html, replace the old one). Every phone and computer then loads the same data automatically when the app opens.</div><div class="bar"><button class="p" id="pub">Download data.json (for GitHub)</button><button id="bkd">Download backup</button><label class="btn" id="bkr" for="bkf">Restore backup</label><input type="file" id="bkf" class="fi"><span class="mu" id="bkm"></span></div></div></div>
 <div class="card apn hide" data-a="team"><h2>👥 Team access</h2>
 <div class="mu" style="margin-bottom:10px">Add team members and tick what each person may do. Sign-in and access are checked in this browser only. A teammate who opens the link on another computer starts with their own empty copy, so sharing the same data across devices needs a shared database.</div>
 <div class="sc" style="max-height:340px"><table id="utb"></table></div>
@@ -179,7 +179,7 @@ const $=id=>document.getElementById(id);let RAW=[],COLS=[],M={},A=[],tab='up',sK
 let STORE=[],W=[],WA=[],WP=[],HQ=false,HS=false;try{STORE=JSON.parse(localStorage.getItem('rmpm.v1')||'[]')}catch(e){}
 const NMI={},NMV={},cn=(s,M)=>{s=String(s||'').trim().replace(/\s+/g,' ');const k=s.toLowerCase();return M[k]||(M[k]=s)};
 STORE.forEach(o=>{o.item=cn(o.item,NMI);o.sup=cn(o.sup,NMV);o.unit=String(o.unit||'').trim().toLowerCase()});
-const save2=()=>{try{localStorage.setItem('rmpm.v1',JSON.stringify(STORE))}catch(e){}};
+const touch=()=>{try{localStorage.setItem('rmpm.lts',String(Date.now()))}catch(e){}};const save2=()=>{try{localStorage.setItem('rmpm.v1',JSON.stringify(STORE))}catch(e){}touch()};
 const nd=d=>{const x=new Date(d.getTime()+432e5);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
 function imp(){const have=new Map();STORE.forEach(k=>{const q=[k.date,k.item,k.sup,k.unit,k.rate].join('|');(have.get(q)||have.set(q,[]).get(q)).push(k)});let add=0,dup=0,bad=0,upd=0;
  RAW.forEach(r=>{const d=pd(r[M.date]),rt=num(r[M.rate]),it=cn(r[M.item],NMI);if(!d||rt==null||!it){bad++;return}
@@ -266,7 +266,7 @@ $('tpl').onclick=async()=>{const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_s
 let EX=[];try{EX=JSON.parse(localStorage.getItem('rmpm.ex.v1')||'[]')}catch(e){}
 const rxs=p=>new RegExp('^'+p.split('*').map(x=>x.replace(/[.+?^${}()|[\]\\]/g,'\\$&')).join('.*')+'$','i');
 function isEx(n){n=String(n).trim();return EX.some(p=>p.includes('*')?rxs(p).test(n):p.toLowerCase()===n.toLowerCase())}
-function exChanged(){try{localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX))}catch(e){}if(sel&&isEx(sel)){sel=null;$('it').classList.add('hide');$('si').value=''}if(STORE.length)analyse();renderAdmin()}
+function exChanged(){try{(localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX)),touch())}catch(e){}if(sel&&isEx(sel)){sel=null;$('it').classList.add('hide');$('si').value=''}if(STORE.length)analyse();renderAdmin()}
 function renderAdmin(){renderCat();$('axn').textContent=EX.length;$('axl').innerHTML=EX.map(x=>`<button class="hx" data-u="${esc(x)}">${esc(x)} ✕</button>`).join('')||'<span class="mu">None. All items are shown.</span>';
  const q=$('axs').value.toLowerCase(),c={};STORE.forEach(o=>{if(!isEx(o.item))c[o.item]=(c[o.item]||0)+1});
  const L=Object.keys(c).filter(n=>n.toLowerCase().includes(q)).sort().slice(0,100);
@@ -299,7 +299,7 @@ function fillCF(){const s=$('cf'),ks=[...new Set(Object.values(CAT))].sort();if(
 function setCF(v){CF=v;sel=null;$('it').classList.add('hide');$('si').value='';if(STORE.length)analyse();else fillCF()}
 $('cf').onchange=()=>setCF($('cf').value);
 document.addEventListener('click',e=>{const r=e.target.closest('[data-cat]');if(r)setCF(r.dataset.cat)});
-function catChanged(){try{localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT))}catch(e){}fillCF();if(STORE.length)analyse();renderAdmin()}
+function catChanged(){try{(localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT)),touch())}catch(e){}fillCF();if(STORE.length)analyse();renderAdmin()}
 function renderCat(){const ks=Object.keys(CAT),cnt={},used={},seen=new Set(STORE.map(o=>o.item.toLowerCase()));
  Object.entries(CAT).forEach(([k,c])=>{cnt[c]=(cnt[c]||0)+1;if(seen.has(k))used[c]=(used[c]||0)+1});
  const un=[...new Set(STORE.map(o=>o.item))].filter(n=>!isEx(n)&&!CAT[n.toLowerCase()]);
@@ -396,9 +396,10 @@ function qrPng(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModul
 $('shg').onclick=genQR;$('shu').onkeydown=e=>{if(e.key==='Enter')genQR()};
 $('shc').onclick=()=>{const t=$('shu');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('shm').textContent=ok?'Link copied.':'Press Ctrl+C to copy the selected link.'};
 $('shd').onclick=async()=>{const u=$('shu').value.trim();if(!/^https?:\/\//i.test(u)){$('shm').textContent='Generate the QR first.';return}await save('rm-price-monitor-qr.png',await qrPng(u))};
+$('pub').onclick=()=>save('data.json',JSON.stringify({v:1,ts:Date.now(),store:STORE,cat:CAT,ex:EX,users:USERS}));
 $('bkd').onclick=()=>save('rm-price-backup-'+ds(new Date())+'.json',JSON.stringify({v:1,ts:Date.now(),store:STORE,cat:CAT,ex:EX,users:USERS}));
 function doRestore(txt){try{const o=JSON.parse(txt);if(!o||o.v!==1||!Array.isArray(o.store))return false;STORE=o.store;STORE.forEach(r=>{r.item=cn(r.item,NMI);r.sup=cn(r.sup,NMV);r.unit=String(r.unit||'').trim().toLowerCase()});CAT=o.cat||{};EX=o.ex||[];if(Array.isArray(o.users)&&o.users.some(u=>u.role==='admin'))USERS=o.users;
- save2();saveU();try{localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT));localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX))}catch(e){}
+ save2();saveU();try{(localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT)),touch());(localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX)),touch())}catch(e){}
  sel=null;$('it').classList.add('hide');CF='';fillCF();if(STORE.length)analyse();renderAdmin();
  if(CUR){const x=USERS.find(z=>z.u===CUR.u);if(x){CUR=x;applyPerms();renderUsers()}else{CUR=null;$('lgn').classList.remove('hide');fresh()}}return true}catch(e){return false}}
 $('bkf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const wasEmpty=!(STORE.length||Object.keys(CAT).length),go=()=>{const ok=doRestore(ev.target.result);$('bkm').textContent=ok?'Backup restored.'+(wasEmpty?' Signing out so the team member can sign in.':''):'That file is not a valid backup.';if(ok&&wasEmpty)setTimeout(()=>$('lo').click(),1500)};if(STORE.length||Object.keys(CAT).length)askPw('Restoring replaces all data on this device.',go);else go()};r.readAsText(f);e.target.value=''};
@@ -433,7 +434,7 @@ const wsx=r=>{const w=XLSX.utils.json_to_sheet(r.length?r:[{Info:'No data'}]);w[
 function toast(t){const e=$('toast');e.textContent=t;e.classList.remove('hide');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.add('hide'),7000)}
 async function save(name,data){const d=await getDL();
  if(d){try{await d.save({filename:name,data});$('xm').textContent='Saved '+name}catch(e){$('xm').textContent=e&&e.code==='declined'?'Download cancelled.':'Could not save: '+(e&&e.message||e)}return}
- try{const b=new Blob([data],{type:/csv$/.test(name)?'text/csv':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},2000);$('xm').textContent='Saved '+name}catch(x){}
+ try{const b=new Blob([data],{type:/csv$/.test(name)?'text/csv':/json$/.test(name)?'application/json':/png$/.test(name)?'image/png':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},2000);$('xm').textContent='Saved '+name}catch(x){}
  if(window.claude)toast('Saving files is blocked inside this preview. Open the downloaded rm-price-monitor.html file for direct export.')}
 const xl=async(sheets,name)=>{const wb=XLSX.utils.book_new();sheets.forEach(([n,r])=>XLSX.utils.book_append_sheet(wb,wsx(r),n));return save(name,XLSX.write(wb,{type:'array',bookType:'xlsx'}))};
 $('x1').onclick=()=>{const c=[...document.querySelectorAll('#pop input:checked')].map(i=>i.value),S=[];
@@ -451,5 +452,16 @@ setTheme((()=>{try{return localStorage.getItem('rmpm.theme')}catch(e){return nul
 try{if(localStorage.getItem('rmpm.alc')==='1'){$('alb').classList.add('hide');$('alt').textContent='+'}}catch(e){}
 (function(){let su=null;try{su=sessionStorage.getItem('rmpm.sess')||localStorage.getItem('rmpm.sess')}catch(e){}const x=su&&USERS.find(z=>z.u===su);if(x){CUR=x;afterLogin()}else{$('lgn').classList.remove('hide');fresh();setTimeout(()=>$('lu').focus(),50)}})();
 renderAlerts();
+/* ---------- Shared data: load data.json from the same site (works on every phone) ---------- */
+(function(){if(!/^https?:$/.test(location.protocol))return;
+ const lts=()=>{try{return +localStorage.getItem('rmpm.lts')||0}catch(e){return 0}};
+ const had=STORE.length>0;if(!had)$('msg').textContent='Loading shared data…';
+ fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('data.json not found (HTTP '+r.status+')');return r.text()}).then(txt=>{
+  const o=JSON.parse(txt);if(!o||o.v!==1||!Array.isArray(o.store))throw new Error('data.json is not a valid backup file');
+  if(had&&!(o.ts>lts()))return;
+  if(doRestore(txt)){try{localStorage.setItem('rmpm.lts',String(o.ts||Date.now()))}catch(e){}
+   $('msg').textContent=STORE.length+' records loaded from shared data.json.';
+   if(CUR){applyPerms();view(CV,1)}}
+  else throw new Error('could not read data.json')}).catch(e=>{if(!had)$('msg').textContent='No data on this device yet. '+(e&&e.message||e)+'. Ask the admin to upload data.json to the site.'})})();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body></html>
