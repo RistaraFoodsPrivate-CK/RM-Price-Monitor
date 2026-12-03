@@ -124,6 +124,7 @@ tr.r:hover{background:var(--ac2);cursor:pointer}
 <h2 style="margin-top:16px">Add a team member</h2><div class="bar"><input id="nu" placeholder="Username"><input id="np" placeholder="Password (4+ characters)"></div><div id="npm" style="margin:8px 0"></div><div class="bar"><button class="p" id="nua">Add user</button><span class="mu" id="num"></span></div>
 <h2 style="margin-top:16px">Change admin password</h2><div class="bar"><input id="op" type="password" placeholder="Current password"><input id="np2" type="password" placeholder="New password (6+ characters)"><button id="cpw">Change</button><span class="mu" id="cpm"></span></div></div>
 </div>
+<div class="card" id="emp"><h2>No data on this device yet</h2><div class="mu" id="emm">Waiting for data…</div><div class="mu" style="margin-top:8px">The admin must upload <b>data.json</b> to the website (Admin → Share app → Download data.json). You can also tap <b>☰ Data</b> to import an Excel file here.</div><button class="p" style="margin-top:10px" onclick="location.reload()">↻ Try again</button></div>
 <div id="res" class="hide">
 <div class="card" id="pf" style="padding:10px 12px"><div class="bar"><b>📅 Period</b>
 <select id="pfp"><option value="all">All data</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="60">Last 60 days</option><option value="90">Last 90 days</option><option value="180">Last 6 months</option><option value="mtd">Month to date (MTD)</option><option value="lm">Last month</option><option value="custom">Custom dates</option></select>
@@ -221,7 +222,7 @@ function analyse(){const th=+$('th').value||0,g={};fillCF();PR=prRange();PM=!!(P
  const mv=(L,c)=>{const mx=Math.max(...L.map(a=>Math.abs(a.chg)),1);return L.map(a=>`<div class="mv ${c}" data-n="${esc(a.n)}"><span>${esc(a.n)}</span><div><i style="width:${Math.max(4,Math.abs(a.chg)/mx*100)}%"></i></div><em class="${c==='d'?'dn':'up'}">${pc(a.chg)}</em></div>`).join('')||'<span class="mu">None</span>'};
  $('ris').innerHTML=mv([...u].sort((a,b)=>b.chg-a.chg).slice(0,5),'');$('fal').innerHTML=mv([...d].sort((a,b)=>a.chg-b.chg).slice(0,5),'d');
  $('dl').innerHTML=A.map(a=>`<option value="${esc(a.n)}">`).join('');
-  $('exb').classList.remove('hide');$('stt').textContent=W.length+' records · '+A.length+' items';$('res').classList.remove('hide');view(CV,1);$('mp').classList.add('hide');if(innerWidth<=900)$('sb').classList.add('c');render();renderV();renderCS();renderAlerts();const nna=A.filter(a=>a.st==='na').length;if(!PM&&A.length&&nna/A.length>.4)$('pfi').textContent+=' · '+nna+' items have only one bill date here. Try Compare: Period avg vs previous period avg.';if(sel){if(A.find(x=>x.n===sel))pick(sel);else{sel=null;$('it').classList.add('hide')}}}
+  $('exb').classList.remove('hide');$('stt').textContent=W.length+' records · '+A.length+' items';$('res').classList.remove('hide');$('emp').classList.add('hide');view(CV,1);$('mp').classList.add('hide');if(innerWidth<=900)$('sb').classList.add('c');render();renderV();renderCS();renderAlerts();const nna=A.filter(a=>a.st==='na').length;if(!PM&&A.length&&nna/A.length>.4)$('pfi').textContent+=' · '+nna+' items have only one bill date here. Try Compare: Period avg vs previous period avg.';if(sel){if(A.find(x=>x.n===sel))pick(sel);else{sel=null;$('it').classList.add('hide')}}}
 const H=[['n','Item'],['cat','Category'],['',  'Trend'],['cnt','Buys'],['last','Latest'],['base','Avg earlier'],['mn','Lowest'],['mx','Highest'],['chg','Change'],['best','Best supplier (lowest avg)'],['over','Overpaid'],['st','Action']];
 function spark(v,c){const mn=Math.min(...v),mx=Math.max(...v),r=mx-mn||1;return`<svg width="84" height="26" viewBox="0 0 84 26" class="${c}"><polyline fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" points="${v.map((x,i)=>(i/(v.length-1||1)*82+1).toFixed(1)+','+(23-(x-mn)/r*20).toFixed(1)).join(' ')}"/></svg>`}
 function render(){$('hd').innerHTML=H.map(h=>`<th data-k="${h[0]}">${lab(h)}${sK===h[0]&&h[0]?(sD>0?' ▲':' ▼'):''}</th>`).join('');
@@ -446,7 +447,7 @@ $('x2').onclick=async()=>{const r=VIEW.map(sum);if(!r.length){$('xm').textConten
  const k=Object.keys(r[0]);save('rm-price-view.csv',[k.join(',')].concat(r.map(o=>k.map(c=>'"'+String(o[c]).replace(/"/g,'""')+'"').join(','))).join('\n'))};
 $('exi').onclick=()=>{const a=A.find(x=>x.n===sel);if(a)xl([['Summary',[sum(a)]],['Suppliers',sups([a])],['Full Data',full([a])]],a.n.replace(/[^a-z0-9]+/gi,'-')+'-trend.xlsx')};
 $('clrd').onclick=()=>askPw('This will permanently delete all stored price data.',()=>{STORE=[];save2();A=[];sel=null;$('res').classList.add('hide');$('exb').classList.add('hide');$('stt').textContent='Import item data to begin';$('msg').textContent='All stored data cleared.';renderAdmin()});
-if(STORE.length){analyse();$('msg').textContent=STORE.length+' records loaded from earlier uploads. New uploads are added to them.'}
+if(STORE.length){$('emp').classList.add('hide');analyse();$('msg').textContent=STORE.length+' records loaded from earlier uploads. New uploads are added to them.'}
 fillCF();renderAdmin();
 setTheme((()=>{try{return localStorage.getItem('rmpm.theme')}catch(e){return null}})()||'light');
 try{if(localStorage.getItem('rmpm.alc')==='1'){$('alb').classList.add('hide');$('alt').textContent='+'}}catch(e){}
@@ -455,13 +456,13 @@ renderAlerts();
 /* ---------- Shared data: load data.json from the same site (works on every phone) ---------- */
 (function(){if(!/^https?:$/.test(location.protocol))return;
  const lts=()=>{try{return +localStorage.getItem('rmpm.lts')||0}catch(e){return 0}};
- const had=STORE.length>0;if(!had)$('msg').textContent='Loading shared data…';
+ const had=STORE.length>0;if(!had){$('msg').textContent='Loading shared data…';$('emm').textContent='Loading shared data…'}
  fetch('data.json?v='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('data.json not found (HTTP '+r.status+')');return r.text()}).then(txt=>{
   const o=JSON.parse(txt);if(!o||o.v!==1||!Array.isArray(o.store))throw new Error('data.json is not a valid backup file');
   if(had&&!(o.ts>lts()))return;
   if(doRestore(txt)){try{localStorage.setItem('rmpm.lts',String(o.ts||Date.now()))}catch(e){}
    $('msg').textContent=STORE.length+' records loaded from shared data.json.';
    if(CUR){applyPerms();view(CV,1)}}
-  else throw new Error('could not read data.json')}).catch(e=>{if(!had)$('msg').textContent='No data on this device yet. '+(e&&e.message||e)+'. Ask the admin to upload data.json to the site.'})})();
+  else throw new Error('could not read data.json')}).catch(e=>{if(!had){const t=(e&&e.message||e)+'. Ask the admin to upload data.json to the site.';$('msg').textContent='No data on this device yet. '+t;$('emm').textContent=t}})})();
 </script>
 <script>if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script></body></html>
