@@ -115,7 +115,9 @@ tr.r:hover{background:var(--ac2);cursor:pointer}
 <div class="bar"><label class="btn p" id="acu" for="acf">Upload item master</label><input type="file" id="acf" class="fi"><button id="act">Master template</button><button id="acc">Clear categories</button><span class="mu" id="acm"></span></div>
 <div id="acs" style="margin-top:12px"></div>
 <h2 style="margin-top:18px">Assign or change a category</h2><div class="mu" style="margin-bottom:6px">Items with no category are listed below. Search to change the category of any item.</div>
-<input id="aci" placeholder="Search an item…" style="width:100%;max-width:420px"><datalist id="cdl"></datalist><div class="sc" style="max-height:300px;margin-top:8px"><table id="act2"></table></div></div>
+<input id="aci" placeholder="Search an item…" style="width:100%;max-width:420px"><datalist id="cdl"></datalist><div class="sc" style="max-height:300px;margin-top:8px"><table id="act2"></table></div>
+<h2 style="margin-top:18px">Rename or merge an item name</h2><div class="mu" style="margin-bottom:6px">Use this when one item is spelled two ways and its bills are split. Type the wrong name and the correct name. All its bills move to the correct name, and future uploads with the wrong spelling are corrected automatically.</div>
+<div class="bar"><input id="rnf" list="idl" placeholder="Wrong / old name" style="flex:1;min-width:180px"><span>→</span><input id="rnt" list="idl" placeholder="Correct name" style="flex:1;min-width:180px"><datalist id="idl"></datalist><button class="p" id="rnb">Rename</button></div><div class="mu" id="rnm" style="margin-top:6px"></div></div>
 <div class="card apn hide" data-a="hide"><h2>🙈 Hide items from the dashboard</h2>
 <div class="mu" style="margin-bottom:10px">Upload an Excel / CSV with item names in the first column (for example assets like SS Palta). Hidden items are removed from the dashboard, trends and exports. Your stored data is kept, so you can show them again anytime. Use * as a wildcard, e.g. SS *.</div>
 <div class="bar"><label class="btn p" id="axu" for="axf">Upload hide list</label><input type="file" id="axf" class="fi"><button id="axc">Show all items again</button><span class="mu" id="axm"></span></div>
@@ -162,12 +164,12 @@ tr.r:hover{background:var(--ac2);cursor:pointer}
 <div class="sc"><table><thead><tr id="hd"></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="mu" style="margin-top:8px;font-size:12px">Change % = latest rate vs average of earlier bills. Tap a row to open its full trend.</div></div>
 <details class="card" data-v="v1"><summary><b>ℹ How these numbers are calculated</b></summary><ul style="line-height:1.7;margin:8px 0 0;padding-left:18px">
-<li><b>Latest rate</b>: average of the rates billed on the item’s most recent bill date.</li>
+<li><b>Latest rate</b>: the rate on the item’s most recent bill. If several bills share that date, it is the last one entered (the top row of the inward data list). The date and number of bills behind it are shown under the rate, and Admin → Attention lists items that had different rates on their latest date.</li>
 <li><b>Averages</b> are weighted by quantity when every bill in that group has a quantity; otherwise they are a simple average of the rates.</li>
 <li><b>Rounding</b>: the label (Negotiate / Lock in / Stable) is decided on the change % rounded to one decimal, the same number you see. Records with a zero or negative rate are left out of every calculation.</li>
 <li><b>Category “Avg change”</b> is the simple average of its items’ change %.</li>
 <li><b>Period</b>: counted back from the latest bill date in your data (shown beside the filter). Last N days = N days ending on that date. MTD = the 1st of that month up to that date. Last month = the previous calendar month. Custom = the dates you choose.</li>
-<li><b>Compare</b>: “Latest vs earlier bills in period” compares the latest bill date’s average with the average of earlier bills inside the period. “Period avg vs previous period avg” compares the period’s average with the previous period (same length just before it; for MTD the same days of last month; for Last month the month before). Items with nothing to compare show “No history”.</li>
+<li><b>Compare</b>: “Latest vs earlier bills in period” compares the latest rate with the average of the bills on earlier dates inside the period. “Period avg vs previous period avg” compares the period’s average with the previous period (same length just before it; for MTD the same days of last month; for Last month the month before). Items with nothing to compare show “No history”.</li>
 <li><b>Attention (Admin)</b> always uses all your data, whatever period is selected. <b>Attention (Admin)</b>: “recent” means the last 14 days of data. A vendor is flagged as uncommon when it has very few bills in total but billed recently, or when its first bill is recent. Data checks flag zero or negative rates, future dates, rates far from an item’s usual rate, mixed units and missing quantity or vendor.</li>
 <li><b>Avg earlier</b>: average of all rates billed before that date.</li>
 <li><b>Change %</b>: (latest − avg earlier) ÷ avg earlier. Above the threshold is “Negotiate”, below the negative threshold is “Lock in”, otherwise “Stable”. The threshold is set in the left panel (default 2%).</li>
@@ -199,7 +201,7 @@ async function imp(){if(CLOUD&&CLOUD.ready){try{await cloudPull('s')}catch(e){}}
  const fk=o=>[o.date,o.item,o.sup,o.unit,o.qty,o.rate].join('|'),lk=o=>[o.date,o.item,o.sup,o.unit,o.rate].join('|');
  const have=new Map(),zero=new Map(),seen=new Map();let add=0,dup=0,bad=0,upd=0;
  STORE.forEach(x=>{const k=fk(x);have.set(k,(have.get(k)||0)+1);if(!x.qty){const l=lk(x);(zero.get(l)||zero.set(l,[]).get(l)).push(x)}});
- RAW.forEach(r=>{const d=pd(r[M.date]),rt=num(r[M.rate]),it=cn(r[M.item],NMI);if(!d||rt==null||!(rt>0)||!it){bad++;return}
+ RAW.forEach(r=>{const d=pd(r[M.date]),rt=num(r[M.rate]),it=cn(ali(cn(r[M.item],NMI)),NMI);if(!d||rt==null||!(rt>0)||!it){bad++;return}
   const o={date:nd(d),item:it,sup:M.sup?cn(r[M.sup],NMV):'',unit:M.unit?String(r[M.unit]||'').trim().toLowerCase():'',qty:M.qty?num(r[M.qty])||0:0,rate:rt};
   const k=fk(o),n=(seen.get(k)||0)+1;seen.set(k,n);
   if(n<=(have.get(k)||0)){dup++;return}
@@ -231,11 +233,11 @@ $('f').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
  r.readAsArrayBuffer(f)};
 $('go').onclick=()=>{document.querySelectorAll('#map select').forEach(s=>M[s.dataset.k]=s.value);if(!M.item||!M.rate||!M.date){$('msg').textContent='Please map Date, Item and Rate.';return}imp().catch(x=>note($('msg'),'Import failed: '+(x&&x.message||x)))};
 function analyse(){const th=+$('th').value||0,g={};fillCF();PR=prRange();PM=!!(PF.m==='prev'&&PR&&PR.pf);WA=STORE.filter(o=>o.rate>0&&!isEx(o.item)&&(!CF||catOf(o.item)===CF));HQ=WA.some(x=>x.qty>0);HS=WA.some(x=>x.sup);W=PR?WA.filter(o=>o.date>=PR.f&&o.date<=PR.t):WA;WP=PM?WA.filter(o=>o.date>=PR.pf&&o.date<=PR.pt):[];updPf();
- const gp={},mk=o=>({d:pd(o.date),rt:o.rate,q:HQ?o.qty:1,s:HS?(o.sup||'—'):'—',u:o.unit});W.forEach(o=>(g[o.item]=g[o.item]||[]).push(mk(o)));WP.forEach(o=>(gp[o.item]=gp[o.item]||[]).push(mk(o)));
+ const gp={},mk=o=>({d:pd(o.date),rt:o.rate,q:HQ?o.qty:1,s:HS?(o.sup||'—'):'—',u:o.unit});W.forEach(o=>(g[o.item]=g[o.item]||[]).push(mk(o)));WP.forEach(o=>(gp[o.item]=gp[o.item]||[]).push(mk(o)));const totc={};WA.forEach(o=>{totc[o.item]=(totc[o.item]||0)+1});
  A=Object.entries(g).map(([n,e])=>{e.sort((a,b)=>a.d-b.d);const pv={};e.forEach(x=>{const p=pv[x.s];x.dl=p!=null?(x.rt-p)/p*100:null;pv[x.s]=x.rt});
   const l=e[e.length-1],pe=gp[n]||[],cc=PM?calcPrev(e,pe):calc(e),pr=cc.has?[1]:[],base=cc.base,chg=cc.chg,rs=e.map(x=>x.rt),mn=Math.min(...rs),mx=Math.max(...rs);
   const sm={};e.forEach(x=>(sm[x.s]=sm[x.s]||[]).push(x));const sp=Object.entries(sm).map(([s,L])=>({s,avg:wav(L),c:L.length,q:L.reduce((a,x)=>a+x.q,0),last:L[L.length-1].rt})).sort((a,b)=>a.avg-b.avg);
-  return{n,e,pe,cat:catOf(n),cnt:e.length,last:cc.last,base,chg,mn,mx,avg:wav(e),sp,best:sp[0].s,over:e.reduce((s,x)=>s+(x.rt-mn)*x.q,0),spend:e.reduce((s,x)=>s+x.rt*x.q,0),st:!pr.length?'na':stOf(chg,th)}});
+  return{n,e,pe,cat:catOf(n),cnt:e.length,tot:totc[n]||e.length,ld:ds(l.d),ln:e.filter(x=>x.d.getTime()===l.d.getTime()).length,last:cc.last,base,chg,mn,mx,avg:wav(e),sp,best:sp[0].s,over:e.reduce((s,x)=>s+(x.rt-mn)*x.q,0),spend:e.reduce((s,x)=>s+x.rt*x.q,0),st:!pr.length?'na':stOf(chg,th)}});
  const u=A.filter(a=>a.st==='up'),d=A.filter(a=>a.st==='dn');
  $('kp').innerHTML=[['Items tracked',A.length,''],['Price increased',u.length,'u'],['Price decreased',d.length,'d'],HQ?['Total spend',fmt(A.reduce((s,a)=>s+a.spend,0)),'']:['Records analysed',W.length,''],HQ?['Overpaid vs lowest rate',fmt(A.reduce((s,a)=>s+a.over,0)),'u']:['Avg above lowest cost',fmt(A.reduce((s,a)=>s+a.over,0)/Math.max(1,A.reduce((s,a)=>s+a.cnt,0))),'u']].map(k=>`<div class="k ${k[2]}"><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
  const mv=(L,c)=>{const mx=Math.max(...L.map(a=>Math.abs(a.chg)),1);return L.map(a=>`<div class="mv ${c}" data-n="${esc(a.n)}"><span>${esc(a.n)}</span><div><i style="width:${Math.max(4,Math.abs(a.chg)/mx*100)}%"></i></div><em class="${c==='d'?'dn':'up'}">${pc(a.chg)}</em></div>`).join('')||'<span class="mu">None</span>'};
@@ -247,7 +249,7 @@ function render(){$('hd').innerHTML=H.map(h=>`<th data-k="${h[0]}">${lab(h)}${sK
  const q=$('q').value.toLowerCase();VIEW=A.filter(a=>(tab==='all'||a.st===tab)&&a.n.toLowerCase().includes(q));
  VIEW.sort((a,b)=>{let x=a[sK],y=b[sK];return(typeof x==='string'?x.localeCompare(y):x-y)*sD});
  $('tb').innerHTML=VIEW.map(a=>{const na=a.st==='na',bd=`<span class="b ${a.st}">${a.st==='up'?'Negotiate':a.st==='dn'?'Lock in':na?'No history':'Stable'}</span>`;
- return`<tr class="r" data-n="${esc(a.n)}"><td class="c-name"><b>${esc(a.n)}</b></td><td class="c-cat l mu" data-l="Category">${esc(a.cat)}</td><td class="c-spark" data-l="Trend">${na?'':spark(a.e.slice(-14).map(x=>x.rt),a.st)}</td><td class="c-cnt" data-l="Bills">${a.cnt}</td><td class="c-last" data-l="${PM?'Period avg':'Latest'}">${fmt(a.last)}</td><td class="c-base" data-l="${PM?'Prev period avg':'Avg earlier'}">${na?'—':fmt(a.base)}</td><td class="c-mn" data-l="Lowest">${fmt(a.mn)}</td><td class="c-mx" data-l="Highest">${fmt(a.mx)}</td>${na?'<td class="c-chg mu" data-l="Change">—</td>':`<td class="c-chg ${a.st}" data-l="Change"><b>${pc(a.chg)}</b></td>`}<td class="c-best l" data-l="Best supplier">${esc(a.best)}</td><td class="c-over" data-l="${HQ?'Overpaid':'Avg above lowest'}">${fmt(HQ?a.over:a.over/a.cnt)}</td><td class="c-st" data-l="Action">${bd}</td></tr>`}).join('')||'<tr><td colspan="12" class="mu l">No items in this view.</td></tr>'}
+ return`<tr class="r" data-n="${esc(a.n)}"><td class="c-name"><b>${esc(a.n)}</b></td><td class="c-cat l mu" data-l="Category">${esc(a.cat)}</td><td class="c-spark" data-l="Trend">${na?'':spark(a.e.slice(-14).map(x=>x.rt),a.st)}</td><td class="c-cnt" data-l="Bills">${a.cnt}${a.tot>a.cnt?' of '+a.tot:''}</td><td class="c-last" data-l="${PM?'Period avg':'Latest'}">${fmt(a.last)}${PM?'':`<small class="mu" style="display:block;font-size:9px;white-space:nowrap">${dshort(a.ld)}${a.ln>1?' · last of '+a.ln+' bills':''}</small>`}</td><td class="c-base" data-l="${PM?'Prev period avg':'Avg earlier'}">${na?'—':fmt(a.base)}</td><td class="c-mn" data-l="Lowest">${fmt(a.mn)}</td><td class="c-mx" data-l="Highest">${fmt(a.mx)}</td>${na?'<td class="c-chg mu" data-l="Change">—</td>':`<td class="c-chg ${a.st}" data-l="Change"><b>${pc(a.chg)}</b></td>`}<td class="c-best l" data-l="Best supplier">${esc(a.best)}</td><td class="c-over" data-l="${HQ?'Overpaid':'Avg above lowest'}">${fmt(HQ?a.over:a.over/a.cnt)}</td><td class="c-st" data-l="Action">${bd}</td></tr>`}).join('')||'<tr><td colspan="12" class="mu l">No items in this view.</td></tr>'}
 let rng={f:'',t:''};
 function sub(a){const f=rng.f?new Date(rng.f+'T00:00:00'):null,t=rng.t?new Date(rng.t+'T23:59:59'):null;return a.e.filter(x=>(!f||x.d>=f)&&(!t||x.d<=t))}
 const dd=ts=>new Date(ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'});
@@ -259,19 +261,20 @@ function pick(n,go){const a=A.find(x=>x.n===n);if(!a)return;sel=n;$('si').value=
   ok=cc.has,st=!ok?'na':stOf(chg,th),mnE=E.find(x=>x.rt===mn),mxE=E.find(x=>x.rt===mx);
  const sm={};E.forEach(x=>(sm[x.s]=sm[x.s]||[]).push(x));const sp=Object.entries(sm).map(([s,L])=>({s,avg:wav(L),c:L.length,q:L.reduce((a,x)=>a+x.q,0),last:L[L.length-1].rt,sp:L.reduce((a,x)=>a+x.rt*x.q,0)})).sort((p,q)=>p.avg-q.avg);
  const spend=E.reduce((s,x)=>s+x.rt*x.q,0),over=E.reduce((s,x)=>s+(x.rt-mn)*x.q,0);
- $('itb').innerHTML=`<span class="b ${st}">${ok?pc(chg)+(PM?' vs previous period avg':' vs avg of earlier bills'):'No history to compare yet'}</span> <span class="mu">${ds(f0.d)} to ${ds(l.d)} · ${E.length} records${l.u?' · per '+esc(l.u):''}</span>`;
- $('ik').innerHTML=[[PM?'Period avg':'Latest cost',fmt(cc.last)],['First in range',fmt(f0.rt)],['Average',fmt(avg)],['Lowest · '+ds(mnE.d).slice(5),fmt(mn)],['Highest · '+ds(mxE.d).slice(5),fmt(mx)],...(HQ?[['Total qty',(+E.reduce((a,x)=>a+x.q,0).toFixed(2))+(l.u?' '+l.u:'')],['Total spend',fmt(spend)],['Overpaid',fmt(over)]]:[['Avg above lowest',fmt(over/E.length)]])].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
+ $('itb').innerHTML=`<span class="b ${st}">${ok?pc(chg)+(PM?' vs previous period avg':' vs avg of earlier bills'):'No history to compare yet'}</span> <span class="mu">${ds(f0.d)} to ${ds(l.d)} · ${E.length} bill${E.length>1?'s':''}${a.tot>E.length?' of '+a.tot+' (the selected period hides '+(a.tot-E.length)+')':''} on ${new Set(E.map(x=>ds(x.d))).size} date(s)${l.u?' · per '+esc(l.u):''}</span>`;
+ $('ik').innerHTML=[[PM?'Period avg':'Latest · '+dshort(ds(l.d))+(E.filter(x=>x.d.getTime()===l.d.getTime()).length>1?' · last of '+E.filter(x=>x.d.getTime()===l.d.getTime()).length:''),fmt(cc.last)],['First in range',fmt(f0.rt)],['Average',fmt(avg)],['Lowest · '+ds(mnE.d).slice(5),fmt(mn)],['Highest · '+ds(mxE.d).slice(5),fmt(mx)],...(HQ?[['Total qty',(+E.reduce((a,x)=>a+x.q,0).toFixed(2))+(l.u?' '+l.u:'')],['Total spend',fmt(spend)],['Overpaid',fmt(over)]]:[['Avg above lowest',fmt(over/E.length)]])].map(k=>`<div><span>${k[0]}</span><b>${k[1]}</b></div>`).join('');
  const t=HS?sp[0]:{s:'',avg:avg};
  $('tp').innerHTML=!ok?`📅 No earlier bills to compare with ${PM?'in the previous period':'in this period'} (first bill ${ds(f0.d)}). Price up/down appears once there is something to compare.`:cc.last>t.avg?`💡 <b>Negotiation point:</b> ${PM?'period average':'latest cost'} ${fmt(cc.last)} is ${((cc.last-t.avg)/t.avg*100).toFixed(1)}% above ${HS?esc(t.s)+'’s':'the period'} average of ${fmt(t.avg)}. Ask for about ${fmt(t.avg)} to save ${fmt(cc.last-t.avg)} per unit.`:`✅ ${PM?'Period average':'Latest cost'} ${fmt(cc.last)} is at or below the ${HS?'best supplier’s':'period'} average (${fmt(t.avg)}).`;
  $('spt').innerHTML=!HS?'<tr><td class="mu l">Add a SUPPLIER column to compare suppliers.</td></tr>':'<tr><th class="l">Supplier</th><th>Avg</th><th>Last</th><th>Buys</th>'+(HQ?'<th>Qty</th><th>Spend</th><th>Share</th>':'')+'</tr>'+sp.map((s,i)=>`<tr><td class="l">${esc(s.s)}${i?'':' ⭐'}</td><td>${fmt(s.avg)}</td><td>${fmt(s.last)}</td><td>${s.c}</td>${HQ?`<td>${+s.q.toFixed(2)}</td><td>${fmt(s.sp)}</td><td>${(s.sp/(spend||1)*100).toFixed(0)}%</td>`:''}</tr>`).join('');
  $('dt').innerHTML='<tr><th class="l">Date</th><th class="l">Supplier</th><th>Qty</th><th>Cost</th><th>Amount</th><th>Δ vs prev (same vendor)</th></tr>'+[...E].reverse().map(x=>`<tr><td class="l">${ds(x.d)}</td><td class="l">${esc(x.s)}</td><td>${HQ?x.q:'—'}</td><td>${fmt(x.rt)}</td><td>${HQ?fmt(x.rt*x.q):'—'}</td><td class="${x.dl==null?'mu':x.dl>0?'up':x.dl<0?'dn':'mu'}">${x.dl==null?'—':pc(x.dl)}</td></tr>`).join('');
  $('ch').parentElement.style.display=ok?'':'none';{const mobile=innerWidth<=700,need=E.length*26,wide=mobile&&need>$('cvs').clientWidth;$('cvb').style.width=wide?need+'px':'';$('chh').textContent=wide?'↔ Drag the chart sideways to see all dates':''}if(window.Chart&&ok){const cs=getComputedStyle(document.documentElement),c=v=>cs.getPropertyValue(v).trim(),mu=c('--mu');
-  const ma=E.map((_,i)=>{const s=E.slice(Math.max(0,i-4),i+1);return{x:E[i].d.getTime(),y:s.reduce((p,x)=>p+x.rt,0)/s.length}});
+  const cntD={},seenD={};E.forEach(x=>{const k=x.d.getTime();cntD[k]=(cntD[k]||0)+1});const DAY=864e5,xs=E.map(x=>{const k=x.d.getTime(),n=cntD[k],j=seenD[k]=(seenD[k]||0)+1;return k+(j-1)*Math.min(.2,.9/n)*DAY});
+  const ma=E.map((_,i)=>{const s=E.slice(Math.max(0,i-4),i+1);return{x:xs[i],y:s.reduce((p,x)=>p+x.rt,0)/s.length}});
   chart=new Chart($('ch'),{type:'line',data:{datasets:[
-   {label:'Cost paid',data:E.map(x=>({x:x.d.getTime(),y:x.rt})),borderColor:c('--ac'),backgroundColor:c('--ac2'),fill:true,tension:0,borderWidth:2.5,pointRadius:E.map(x=>x.rt===mx||x.rt===mn?6:3.5),pointBackgroundColor:E.map(x=>x.rt===mx?c('--up'):x.rt===mn?c('--dn'):c('--ac'))},
+   {label:'Cost paid',data:E.map((x,i)=>({x:xs[i],y:x.rt})),borderColor:c('--ac'),backgroundColor:c('--ac2'),fill:true,tension:0,borderWidth:2.5,pointRadius:E.map(x=>x.rt===mx||x.rt===mn?6:3.5),pointBackgroundColor:E.map(x=>x.rt===mx?c('--up'):x.rt===mn?c('--dn'):c('--ac'))},
    {label:'5-buy moving avg',data:ma,borderColor:c('--st'),borderWidth:1.8,pointRadius:0,tension:.3,fill:false},
    {label:'Period average',data:[{x:f0.d.getTime(),y:avg},{x:l.d.getTime(),y:avg}],borderColor:mu,borderDash:[6,5],borderWidth:1.5,pointRadius:0,fill:false}]},
-   options:{maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false},plugins:{legend:{labels:{color:mu,boxWidth:12,font:{size:innerWidth<=700?10:12}}},tooltip:{callbacks:{title:i=>dd(i[0].parsed.x),label:i=>i.dataset.label+': ₹'+(+i.parsed.y).toFixed(2)}}},scales:{x:{type:'linear',ticks:{color:mu,maxTicksLimit:innerWidth<=700?5:8,font:{size:innerWidth<=700?10:12},callback:v=>dd(v)},grid:{display:false}},y:{ticks:{color:mu,font:{size:innerWidth<=700?10:12},callback:v=>'₹'+v},grid:{color:c('--bd')}}}}})}}
+   options:{maintainAspectRatio:false,interaction:{mode:'nearest',intersect:false},plugins:{legend:{labels:{color:mu,boxWidth:12,font:{size:innerWidth<=700?10:12}}},tooltip:{callbacks:{title:i=>dd(i[0].parsed.x),label:i=>i.dataset.label+': ₹'+(+i.parsed.y).toFixed(2)}}},scales:{x:{type:'linear',afterBuildTicks:sc=>{const u=[...new Set(E.map(x=>x.d.getTime()))],lim=innerWidth<=700?5:8,st=Math.max(1,Math.ceil(u.length/lim)),t=u.filter((_,i)=>i%st===0);if(u.length&&t[t.length-1]!==u[u.length-1])t.push(u[u.length-1]);sc.ticks=t.map(v=>({value:v}))},ticks:{color:mu,maxTicksLimit:innerWidth<=700?5:8,font:{size:innerWidth<=700?10:12},callback:v=>dd(v)},grid:{display:false}},y:{ticks:{color:mu,font:{size:innerWidth<=700?10:12},callback:v=>'₹'+v},grid:{color:c('--bd')}}}}})}}
 document.addEventListener('click',e=>{const t=e.target.closest('.tab');if(t){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));t.classList.add('on');tab=t.dataset.t;sK='chg';sD=tab==='dn'?1:-1;render();return}
  const h=e.target.closest('th[data-k]');if(h&&h.dataset.k){const k=h.dataset.k;sD=sK===k?-sD:-1;sK=k;render();return}
  const r=e.target.closest('tr.r,.mv,.chip');if(r)pick(r.dataset.n,!r.classList.contains('chip'))});
@@ -324,7 +327,7 @@ function renderCat(){const ks=Object.keys(CAT),cnt={},used={},seen=new Set(STORE
  $('acs').innerHTML=!ks.length?'<span class="mu">No item master uploaded yet.</span>':`<div><b>${ks.length}</b> items mapped in <b>${Object.keys(cnt).length}</b> categories · ${un.length?`<span class="up"><b>${un.length}</b> item${un.length>1?'s':''} in your data have no category</span>`:'✅ every item in your data has a category'}</div><div class="sc" style="max-height:260px;margin-top:8px"><table><tr><th class="l">Category</th><th>Items mapped</th><th>Items in your data</th></tr>${Object.keys(cnt).sort().map(c=>`<tr><td class="l">${esc(c)}</td><td>${cnt[c]}</td><td>${used[c]||0}</td></tr>`).join('')}</table></div>`;
  renderAssign()}
 function renderAssign(){const q=($('aci').value||'').toLowerCase(),all=[...new Set(STORE.map(o=>o.item))].sort(),L=(q?all.filter(n=>n.toLowerCase().includes(q)):all.filter(n=>!CAT[n.toLowerCase()])).slice(0,60);
- $('cdl').innerHTML=[...new Set(Object.values(CAT))].sort().map(c=>`<option value="${esc(c)}">`).join('');
+ $('idl').innerHTML=all.slice(0,3000).map(n=>`<option value="${esc(n)}">`).join('');$('cdl').innerHTML=[...new Set(Object.values(CAT))].sort().map(c=>`<option value="${esc(c)}">`).join('');
  $('act2').innerHTML=L.length?'<tr><th class="l">Item</th><th class="l">Category</th><th></th></tr>'+L.map(n=>`<tr><td class="l">${esc(n)}</td><td class="l"><input list="cdl" data-ci value="${esc(CAT[n.toLowerCase()]||'')}" placeholder="Type or pick a category" style="width:100%;min-width:200px"></td><td><button data-cs="${esc(n)}">Save</button></td></tr>`).join(''):`<tr><td class="mu l">${q?'No matching items.':'✅ Every item has a category.'}</td></tr>`}
 function renderCS(){const c=$('cs');if(!Object.keys(CAT).length){c.style.display='none';return}c.style.display='';
  const G={};A.forEach(a=>{const g=G[a.cat]=G[a.cat]||{n:a.cat,it:0,u:0,d:0,s:0,na:0,sum:0,ct:0,sp:0};g.it++;g[a.st==='up'?'u':a.st==='dn'?'d':a.st==='na'?'na':'s']++;if(a.st!=='na'){g.sum+=a.chg;g.ct++}g.sp+=a.spend});
@@ -343,7 +346,7 @@ async function pwOk(){$('pwm').textContent='Checking…';const ok=await verifyAd
 $('pwo').onclick=pwOk;$('pwi').onkeydown=e=>{if(e.key==='Enter')pwOk()};$('pwc').onclick=()=>{$('pw').classList.add('hide');pwCb=null};
 $('th').onchange=()=>{if(STORE.length)analyse()};
 const wav=a=>{const w=a.every(x=>x.q>0),sw=w?a.reduce((s,x)=>s+x.q,0):a.length;return a.reduce((s,x)=>s+x.rt*(w?x.q:1),0)/sw};
-function calc(e){const ld=e[e.length-1].d.getTime(),L=e.filter(x=>x.d.getTime()===ld),P=e.filter(x=>x.d.getTime()<ld),last=wav(L),b=P.length?wav(P):last,ok=P.length>0&&b>0;return{last,base:b,chg:ok?(last-b)/b*100:0,has:ok}}
+function calc(e){const ld=e[e.length-1].d.getTime(),L=e.filter(x=>x.d.getTime()===ld),P=e.filter(x=>x.d.getTime()<ld),last=L[L.length-1].rt,b=P.length?wav(P):last,ok=P.length>0&&b>0;return{last,base:b,chg:ok?(last-b)/b*100:0,has:ok}}
 const stOf=(c,th)=>{const r=Math.round(c*10)/10;return r>0&&r>=th?'up':r<0&&r<=-th?'dn':'st'};
 function ul(a,n=8){if(!a.length)return'';const li=x=>`<li>${x}</li>`;return'<ul style="margin:4px 0 0;padding-left:18px">'+a.slice(0,n).map(li).join('')+'</ul>'+(a.length>n?`<details style="margin-left:18px"><summary class="mu">+${a.length-n} more</summary><ul style="margin:4px 0 0;padding-left:18px">${a.slice(n).map(li).join('')}</ul></details>`:'')}
 function renderAlerts(){const T=WA.length;if(!T){$('alb').innerHTML='<div class="mu">Import data to see alerts.</div>';return}
@@ -366,6 +369,11 @@ function renderAlerts(){const T=WA.length;if(!T){$('alb').innerHTML='<div class=
  if(out.length)dq.push(`${out.length} rate(s) far from the item’s usual rate (possible entry mistake):`+ul(out,5));
  const mx=Object.entries(by).filter(([n,L])=>new Set(L.map(o=>o.unit).filter(Boolean)).size>1).map(([n,L])=>`<b>${esc(n)}</b>: ${[...new Set(L.map(o=>o.unit).filter(Boolean))].map(esc).join(' / ')}`);
  if(mx.length)dq.push('Items with mixed usage units (rates may not be comparable):'+ul(mx,5));
+ {const lt={};WA.forEach(o=>{const x=lt[o.item]=lt[o.item]||{d:'',r:[]};if(o.date>x.d){x.d=o.date;x.r=[o]}else if(o.date===x.d)x.r.push(o)});
+ const mm=Object.entries(lt).filter(([n,x])=>x.r.length>1&&new Set(x.r.map(o=>o.rate)).size>1).sort((a,b)=>a[0].localeCompare(b[0])).map(([n,x])=>`<b>${esc(n)}</b> on ${dshort(x.d)}: ${x.r.map(o=>(o.sup?esc(o.sup)+' ':'')+fmt(o.rate)+(o.qty?' ('+o.qty+(o.unit?' '+esc(o.unit):'')+')':'')).join(' · ')} → Latest shown: <b>${fmt(x.r[x.r.length-1].rate)}</b>`);
+ if(mm.length)dq.push(`<details><summary>${mm.length} item${mm.length>1?'s':''} had different rates on their latest bill date. The Latest rate is the last bill entered (tap to see each one)</summary>${ul(mm,500)}</details>`)}
+ {const nk=n=>n.toLowerCase().replace(/\(.*?\)/g,' ').split(/[^a-z0-9]+/).filter(Boolean).map(w=>w.replace(/s$/,'')).sort().join(''),g={};[...new Set(WA.map(o=>o.item))].forEach(n=>{const k=nk(n);if(k)(g[k]=g[k]||[]).push(n)});
+ const sim=Object.values(g).filter(x=>x.length>1).map(x=>x.map(esc).join(' &nbsp;/&nbsp; '));if(sim.length)dq.push('Possible same item under different names (its bills are split between them). Fix in Admin → Item master → Rename or merge:'+ul(sim,6))}
  if(HQ){const nq=WA.filter(o=>!(o.qty>0)).length;if(nq)dq.push(`${nq} record(s) have no quantity. They are left out of spend and quantity totals.`)}
  if(HS){const nv=WA.filter(o=>!o.sup).length;if(nv)dq.push(`${nv} record(s) have no vendor name.`)}
  $('alb').innerHTML=`<div class="mu" style="margin-bottom:8px">Recent means the last 14 days of data (up to ${maxD}). These are notes for your attention, nothing is blocked.</div><div><b>Vendors</b>${HS?(vend.length?ul(vend,8):'<div class="mu">✅ No uncommon vendors found.</div>'):'<div class="mu">No vendor column in your data.</div>'}</div><div style="margin-top:10px"><b>Data checks</b>${dq.length?ul(dq,8):'<div class="mu">✅ No data issues found.</div>'}</div>`}
@@ -416,9 +424,9 @@ function qrPng(t){const q=qrcode(0,'M');q.addData(t);q.make();const n=q.getModul
 $('shg').onclick=genQR;$('shu').onkeydown=e=>{if(e.key==='Enter')genQR()};
 $('shc').onclick=()=>{const t=$('shu');t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}$('shm').textContent=ok?'Link copied.':'Press Ctrl+C to copy the selected link.'};
 $('shd').onclick=async()=>{const u=$('shu').value.trim();if(!/^https?:\/\//i.test(u)){$('shm').textContent='Generate the QR first.';return}await save('rm-price-monitor-qr.png',await qrPng(u))};
-$('bkd').onclick=()=>save('rm-price-backup-'+ds(new Date())+'.json',JSON.stringify({v:1,ts:Date.now(),store:STORE,cat:CAT,ex:EX,users:USERS}));
-function doRestore(txt){try{const o=JSON.parse(txt);if(!o||o.v!==1||!Array.isArray(o.store))return false;STORE=o.store;STORE.forEach(r=>{r.item=cn(r.item,NMI);r.sup=cn(r.sup,NMV);r.unit=String(r.unit||'').trim().toLowerCase()});CAT=o.cat||{};EX=o.ex||[];if(Array.isArray(o.users)&&o.users.some(u=>u.role==='admin'))USERS=o.users;
- save2();saveU();try{localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT));localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX))}catch(e){}cloudPush('c');cloudPush('e');
+$('bkd').onclick=()=>save('rm-price-backup-'+ds(new Date())+'.json',JSON.stringify({v:1,ts:Date.now(),store:STORE,cat:CAT,ex:EX,alias:ALIAS,users:USERS}));
+function doRestore(txt){try{const o=JSON.parse(txt);if(!o||o.v!==1||!Array.isArray(o.store))return false;STORE=o.store;STORE.forEach(r=>{r.item=cn(r.item,NMI);r.sup=cn(r.sup,NMV);r.unit=String(r.unit||'').trim().toLowerCase()});CAT=o.cat||{};EX=o.ex||[];ALIAS=o.alias||{};if(Array.isArray(o.users)&&o.users.some(u=>u.role==='admin'))USERS=o.users;
+ save2();saveU();try{localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT));localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX))}catch(e){}cloudPush('c');cloudPush('e');saveAl();
  sel=null;$('it').classList.add('hide');CF='';fillCF();if(STORE.length)analyse();renderAdmin();
  if(CUR){const x=USERS.find(z=>z.u===CUR.u);if(x){CUR=x;applyPerms();renderUsers()}else{CUR=null;$('lgn').classList.remove('hide');fresh()}}return true}catch(e){return false}}
 $('bkf').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{const wasEmpty=!(STORE.length||Object.keys(CAT).length),go=()=>{const ok=doRestore(ev.target.result);$('bkm').textContent=ok?'Backup restored.'+(wasEmpty?' Signing out so the team member can sign in.':''):'That file is not a valid backup.';if(ok&&wasEmpty)setTimeout(()=>$('lo').click(),1500)};if(STORE.length||Object.keys(CAT).length)askPw('Restoring replaces all data on this device.',go);else go()};r.readAsText(f);e.target.value=''};
@@ -463,12 +471,13 @@ if(CFGON&&window.firebase&&firebase.initializeApp){try{firebase.initializeApp(FB
 const uemail=u=>String(u||'').trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@rmprice.app';
 const authMsg=e=>{const c=(e&&e.code)||'';if(/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c))return'Wrong username or password.';if(c==='auth/too-many-requests')return'Too many attempts. Please wait a few minutes and try again.';if(c==='auth/network-request-failed')return'No internet connection.';return'Sign-in failed: '+(e&&e.message||c||e)};
 function setCl(){const c=$('cl');if(!CLOUD){c.style.display='none';return}c.style.display='';c.style.color=CLOUD.live?'#4fcf93':'#9a9a9a';c.title=CLOUD.live?'Live: updates reach every device automatically':'Not connected'}
-function localCache(){try{localStorage.setItem('rmpm.v1',JSON.stringify(STORE));localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT));localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX))}catch(e){}}
+function localCache(){try{localStorage.setItem('rmpm.v1',JSON.stringify(STORE));localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT));localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX));localStorage.setItem('rmpm.al.v1',JSON.stringify(ALIAS))}catch(e){}}
 function normStore(){STORE.forEach(o=>{o.item=cn(o.item,NMI);o.sup=cn(o.sup,NMV);o.unit=String(o.unit||'').trim().toLowerCase()})}
 async function cloudPull(k){const col=CLOUD.db.collection('rm');
  if(k==='s'){const m=(await col.doc('meta').get()).data()||{},n=m.n||0,docs=await Promise.all(Array.from({length:n},(_,i)=>col.doc('s'+i).get()));let all=[];CLOUD.last={};docs.forEach((d,i)=>{const j=(d.data()||{}).j||'[]';CLOUD.last['s'+i]=j;all=all.concat(JSON.parse(j))});CLOUD.n=n;STORE=all;normStore()}
  else if(k==='c'){const d=await col.doc('cat').get();CAT=d.exists?JSON.parse(d.data().j||'{}'):{}}
  else if(k==='e'){const d=await col.doc('ex').get();EX=d.exists?JSON.parse(d.data().j||'[]'):[]}
+ else if(k==='l'){const d=await col.doc('al').get();ALIAS=d.exists?JSON.parse(d.data().j||'{}'):{}}
  localCache()}
 const pushT={};
 function cloudPush(k){if(!CLOUD||!CLOUD.ready||!CUR||!CUR.w)return;clearTimeout(pushT[k]);pushT[k]=setTimeout(()=>doPush(k).catch(e=>{CLOUD.last={};CLOUD.live=false;setCl();toast('Saved on this device, but the cloud update failed: '+(e&&e.message||e))}),400)}
@@ -478,21 +487,22 @@ async function doPush(k){const db=CLOUD.db,col=db.collection('rm'),now=Date.now(
   CLOUD.n=n;meta.n=n;meta.sv=now;await b.commit()}
  else if(k==='c'){await col.doc('cat').set({j:JSON.stringify(CAT)});meta.cv=now}
  else if(k==='e'){await col.doc('ex').set({j:JSON.stringify(EX)});meta.ev=now}
+ else if(k==='l'){await col.doc('al').set({j:JSON.stringify(ALIAS)});meta.lv=now}
  await col.doc('meta').set(Object.assign(meta,{by:CLOUD.cid,ts:now}),{merge:true});CLOUD.live=true;setCl()}
 function refreshAll(){fillCF();if(STORE.length){analyse()}else{$('res').classList.add('hide');$('exb').classList.add('hide')}renderAdmin();setCl()}
 const looseKey=o=>[o.date,o.item,o.sup,o.unit,o.rate].join('|');
 async function startCloud(){const col=CLOUD.db.collection('rm'),mref=col.doc('meta');
- try{const L0=STORE.slice(),C0=Object.assign({},CAT),E0=EX.slice(),ms=await mref.get();CLOUD.ready=true;
-  if(!ms.exists){if(CUR.w&&(L0.length||Object.keys(C0).length||E0.length)){await doPush('s');await doPush('c');await doPush('e');toast('The cloud was empty, so this device’s data was uploaded.')}}
-  else{const m=ms.data();await cloudPull('s');await cloudPull('c');await cloudPull('e');CLOUD.ver={sv:m.sv,cv:m.cv,ev:m.ev};
+ try{const L0=STORE.slice(),C0=Object.assign({},CAT),E0=EX.slice(),AL0=Object.assign({},ALIAS),ms=await mref.get();CLOUD.ready=true;
+  if(!ms.exists){if(CUR.w&&(L0.length||Object.keys(C0).length||E0.length)){await doPush('s');await doPush('c');await doPush('e');await doPush('l');toast('The cloud was empty, so this device’s data was uploaded.')}}
+  else{const m=ms.data();await cloudPull('s');await cloudPull('c');await cloudPull('e');await cloudPull('l');CLOUD.ver={sv:m.sv,cv:m.cv,ev:m.ev,lv:m.lv};
    const mk='rmpm.merged.'+FBC.projectId;let did=false;try{did=!!localStorage.getItem(mk)}catch(e){}
-   if(CUR.w&&!did){const have=new Map(),seen=new Map();STORE.forEach(o=>{const k=looseKey(o);have.set(k,(have.get(k)||0)+1)});let add=0,ca=0,ea=0;L0.forEach(o=>{const k=looseKey(o),n=(seen.get(k)||0)+1;seen.set(k,n);if(n>(have.get(k)||0)){STORE.push(o);add++}});
-    Object.keys(C0).forEach(k=>{if(CAT[k]===undefined){CAT[k]=C0[k];ca++}});E0.forEach(x=>{if(!EX.includes(x)){EX.push(x);ea++}});try{localStorage.setItem(mk,'1')}catch(e){}
-    if(add)await doPush('s');if(ca)await doPush('c');if(ea)await doPush('e');localCache();if(add||ca||ea)toast('Data from this device was merged into the cloud.')}}
+   if(CUR.w&&!did){const have=new Map(),seen=new Map();STORE.forEach(o=>{const k=looseKey(o);have.set(k,(have.get(k)||0)+1)});let add=0,ca=0,ea=0,la=0;L0.forEach(o=>{const k=looseKey(o),n=(seen.get(k)||0)+1;seen.set(k,n);if(n>(have.get(k)||0)){STORE.push(o);add++}});
+    Object.keys(C0).forEach(k=>{if(CAT[k]===undefined){CAT[k]=C0[k];ca++}});E0.forEach(x=>{if(!EX.includes(x)){EX.push(x);ea++}});Object.keys(AL0).forEach(k=>{if(ALIAS[k]===undefined){ALIAS[k]=AL0[k];la++}});try{localStorage.setItem(mk,'1')}catch(e){}
+    if(add)await doPush('s');if(ca)await doPush('c');if(ea)await doPush('e');if(la)await doPush('l');localCache();if(add||ca||ea||la)toast('Data from this device was merged into the cloud.')}}
   CLOUD.live=true;setCl();refreshAll();try{if(CLOUD.unsub)CLOUD.unsub()}catch(e){}
   CLOUD.unsub=mref.onSnapshot(snap=>{const m=snap.data();CLOUD.live=true;setCl();if(!m||(snap.metadata&&snap.metadata.hasPendingWrites))return;
-   if(m.by===CLOUD.cid){CLOUD.ver={sv:m.sv,cv:m.cv,ev:m.ev};return}
-   const v=CLOUD.ver,jobs=[];if(m.sv!==v.sv)jobs.push('s');if(m.cv!==v.cv)jobs.push('c');if(m.ev!==v.ev)jobs.push('e');CLOUD.ver={sv:m.sv,cv:m.cv,ev:m.ev};
+   if(m.by===CLOUD.cid){CLOUD.ver={sv:m.sv,cv:m.cv,ev:m.ev,lv:m.lv};return}
+   const v=CLOUD.ver,jobs=[];if(m.sv!==v.sv)jobs.push('s');if(m.cv!==v.cv)jobs.push('c');if(m.ev!==v.ev)jobs.push('e');if(m.lv!==v.lv)jobs.push('l');CLOUD.ver={sv:m.sv,cv:m.cv,ev:m.ev,lv:m.lv};
    if(jobs.length)Promise.all(jobs.map(k=>cloudPull(k))).then(()=>{refreshAll();toast('Data updated')}).catch(()=>{})},()=>{CLOUD.live=false;setCl()})
  }catch(e){CLOUD.live=false;setCl();toast('Could not reach the cloud: '+(e&&e.message||e)+'. Showing the data saved on this device.')}}
 async function afterAuth(user){const md=CLOUD.db.collection('members').doc(user.uid);let d=null;try{d=await md.get()}catch(e){}
@@ -526,6 +536,16 @@ document.addEventListener('change',async e=>{const k=e.target.dataset&&e.target.
  try{await CLOUD.db.collection('members').doc(tr.dataset.mid).update({p,w:!!(p.imp||p.adm)});toast('Access updated.')}catch(err){toast('Could not update: '+(err.message||err))}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mdel]');if(!b||!CLOUD)return;const id=b.closest('tr[data-mid]').dataset.mid;
  askPw('Remove this user’s access?',async()=>{try{await CLOUD.db.collection('members').doc(id).delete();toast('Access removed.');renderMembers()}catch(err){toast('Could not remove: '+(err.message||err))}})});
+let ALIAS={};try{ALIAS=JSON.parse(localStorage.getItem('rmpm.al.v1')||'{}')}catch(e){}
+const ali=n=>ALIAS[String(n).toLowerCase()]||n;
+const dshort=iso=>new Date(iso+'T00:00:00Z').toLocaleDateString('en-GB',{day:'2-digit',month:'short',timeZone:'UTC'});
+function saveAl(){try{localStorage.setItem('rmpm.al.v1',JSON.stringify(ALIAS))}catch(e){}cloudPush('l')}
+function renameItem(from,to){const f=String(from).trim().toLowerCase(),t=cn(to,NMI);if(!f||!t)return'Enter both names.';
+ const hit=STORE.filter(o=>o.item.toLowerCase()===f);if(!hit.length)return'No bills found for “'+from.trim()+'”.';
+ hit.forEach(o=>{o.item=t});Object.keys(ALIAS).forEach(k=>{if(String(ALIAS[k]).toLowerCase()===f)ALIAS[k]=t});if(f!==t.toLowerCase())ALIAS[f]=t;
+ if(CAT[f]!==undefined){if(CAT[t.toLowerCase()]===undefined)CAT[t.toLowerCase()]=CAT[f];if(f!==t.toLowerCase())delete CAT[f]}
+ saveAl();save2();catChanged();return'Done. '+hit.length+' bill'+(hit.length>1?'s':'')+' now shown as “'+t+'”. Future uploads with the old spelling are corrected automatically.'}
+$('rnb').onclick=()=>{const a=$('rnf').value,b=$('rnt').value;if(!a.trim()||!b.trim()){$('rnm').textContent='Enter both names.';return}askPw('This changes the item name on all stored bills.',()=>{note($('rnm'),renameItem(a,b));$('rnf').value='';$('rnt').value=''})};
 let CV='v1';
 function view(v,k){const nd={v2:'trend',v3:'adm',v4:'vend'}[v];if(nd&&!can(nd))v='v1';CV=v;if($('pf'))$('pf').style.display=v==='v3'?'none':'';document.querySelectorAll('[data-v]').forEach(e=>e.classList.toggle('hide',e.dataset.v!==v));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(!k)try{scrollTo(0,0)}catch(e){}}
 /* ---------- Export ---------- */
