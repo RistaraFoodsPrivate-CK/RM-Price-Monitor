@@ -410,7 +410,7 @@ let CUR=null;const can=k=>!!CUR&&(CUR.role==='admin'||!!(CUR.p&&CUR.p[k]));
 function applyPerms(){const nv=(g,k)=>{const b=document.querySelector('[data-go="'+g+'"]');if(b)b.classList.toggle('hide',!can(k))};nv('v2','trend');nv('v3','adm');nv('v4','vend');
  const B=document.body.classList;B.toggle('noexp',!can('exp'));B.toggle('noimp',!can('imp'));B.toggle('nodel',!can('del'));$('atteam').classList.toggle('hide',!(CUR&&CUR.role==='admin'));$('bkw').classList.toggle('hide',!(CUR&&CUR.role==='admin')||!!CLOUD)}
 function afterLogin(){$('lgn').classList.add('hide');$('who').textContent='👤 '+CUR.u;applyPerms();renderUsers();view('v1');if(innerWidth<=900&&STORE.length)$('sb').classList.add('c')}
-function tryLogin(){const u=$('lu').value.trim().toLowerCase(),x=USERS.find(z=>z.u.toLowerCase()===u);if(!x||x.h!==hp($('lp').value)){$('lm').textContent='Wrong username or password.';return false}
+function tryLogin(){const u=$('lu').value.trim().toLowerCase(),x=USERS.find(z=>z.u.toLowerCase()===u);if(!x||x.h!==hp($('lp').value)){$('lm').textContent='Wrong username or password. [LOCAL mode: Firebase is NOT running on this page. Tap the red dot for the reason.]';return false}
  CUR=x;$('lm').textContent='';try{const keep=$('lr').checked;(keep?localStorage:sessionStorage).setItem('rmpm.sess',x.u);(keep?sessionStorage:localStorage).removeItem('rmpm.sess')}catch(e){}$('lp').value='';afterLogin();return true}
 const doLogin=()=>{if(CFGON&&!CLOUD){$('lm').textContent='Cloud sync is set up but could not start. Check firebase-config.js and the lib folder on your site.';return}CLOUD?tryLoginCloud():tryLogin()};
 $('lb').onclick=doLogin;$('lp').onkeydown=e=>{if(e.key==='Enter')doLogin()};$('lu').onkeydown=e=>{if(e.key==='Enter')$('lp').focus()};
@@ -534,7 +534,7 @@ async function afterAuth(user){const md=CLOUD.db.collection('members').doc(user.
  CUR={u:m.u||(user.email||'').split('@')[0],role:m.role||'user',p:m.p||{},w:!!m.w||m.role==='admin',uid:user.uid};$('lm').textContent='';afterLogin();$('who').textContent='👤 '+CUR.u;await startCloud()}
 async function tryLoginCloud(){const u=$('lu').value.trim(),p=$('lp').value;if(!u||!p){$('lm').textContent='Enter your username and password.';return}
  $('lm').textContent='Signing in…';CLOUD.busy=true;
- try{await CLOUD.auth.setPersistence($('lr').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);const c=await CLOUD.auth.signInWithEmailAndPassword(uemail(u),p);$('lp').value='';await afterAuth(c.user)}catch(e){$('lm').textContent=authMsg(e)}finally{CLOUD.busy=false}}
+ try{await CLOUD.auth.setPersistence($('lr').checked?firebase.auth.Auth.Persistence.LOCAL:firebase.auth.Auth.Persistence.SESSION);const c=await CLOUD.auth.signInWithEmailAndPassword(uemail(u),p);$('lp').value='';await afterAuth(c.user)}catch(e){$('lm').textContent=authMsg(e)+' [CLOUD mode. Email tried: '+uemail(u)+' | code: '+((e&&e.code)||'none')+']'}finally{CLOUD.busy=false}}
 function cloudInit(){setCl();$('lgn').classList.remove('hide');setTimeout(()=>$('lu').focus(),50);
  CLOUD.auth.onAuthStateChanged(u=>{if(u&&!CUR&&!CLOUD.busy){CLOUD.busy=true;afterAuth(u).catch(()=>{}).then(()=>{CLOUD.busy=false})}})}
 function cloudStop(){if(!CLOUD)return;try{if(CLOUD.unsub)CLOUD.unsub()}catch(e){}CLOUD.unsub=null;CLOUD.ready=false;CLOUD.live=false;setCl();try{CLOUD.auth.signOut()}catch(e){}}
