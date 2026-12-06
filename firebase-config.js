@@ -1,9 +1,8 @@
-// Paste your Firebase web app settings here (see FIREBASE-SETUP.md, step 6).
-// While the values below still say PASTE / YOUR, the app runs in "this device only" mode.
 window.RM_FIREBASE = {
-  apiKey: "PASTE_API_KEY",
-  authDomain: "YOUR-PROJECT-ID.firebaseapp.com",
-  projectId: "YOUR-PROJECT-ID",
-  appId: "PASTE_APP_ID",
-  adminUser: "zakariya"
+  apiKey: "AIzaSyBdip2ZbK0K3jBo8ooHI5187m5QpJc0064",
+  authDomain: "rm-price-monitor.firebaseapp.com",
+  projectId: "rm-price-monitor",
+  storageBucket: "rm-price-monitor.firebasestorage.app",
+  messagingSenderId: "119876572948",
+  appId: "1:119876572948:web:3788704b0719ff110b9401"
 };
