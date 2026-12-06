@@ -11,12 +11,12 @@
 <meta name="apple-mobile-web-app-title" content="RM Price">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="lib/xlsx.full.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';document.head.appendChild(s)"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="firebase-config.js"></script>
-<script src="lib/firebase-app-compat.js"></script>
-<script src="lib/firebase-auth-compat.js"></script>
-<script src="lib/firebase-firestore-compat.js"></script>
-<script src="lib/chart.umd.min.js" onerror="this.onerror=null;var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js';document.head.appendChild(s)"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
 <style>.cld{display:inline-block;width:11px;height:11px;border-radius:50%;margin:0 6px;vertical-align:middle;cursor:pointer;flex:none}.cld.on{background:#22c55e;box-shadow:0 0 6px 2px rgba(34,197,94,.7);animation:cldb 1.2s ease-in-out infinite}.cld.off{background:#ef4444;box-shadow:0 0 5px 1px rgba(239,68,68,.6)}@keyframes cldb{0%,100%{opacity:1}50%{opacity:.25}}:root{box-sizing:border-box;--bg:#f6f3ec;--card:#fff;--tx:#1c1a16;--mu:#7a756a;--bd:#e6e0d3;--ac:#d99100;--ac2:#fff3d1;--up:#c0392b;--upb:#fbe9e6;--dn:#1f7a4d;--dnb:#e3f3ea;--st:#9a6a00;--stb:#fff1c9;--tb:#1c1c1e;--tbb:#f5b400;--sh:0 1px 2px rgba(40,30,10,.06),0 2px 8px rgba(40,30,10,.05)}
 :root[data-theme="dark"]{--bg:#13110d;--card:#1c1a15;--tx:#efeadf;--mu:#a39c8c;--bd:#2d2a22;--ac:#f5b400;--ac2:#332b10;--up:#ff8a7a;--upb:#3a1d19;--dn:#4fcf93;--dnb:#14342a;--st:#ecc454;--stb:#372f10;--sh:none}
 :root[data-theme="ocean"]{--bg:#eef4fa;--tx:#14202e;--mu:#66798d;--bd:#d9e4ef;--ac:#1f6fd1;--ac2:#e3efff;--tbb:#3b9bff;--sh:0 1px 2px rgba(20,40,70,.06),0 2px 8px rgba(20,40,70,.05)}
@@ -493,7 +493,7 @@ if(CFGON&&window.firebase&&firebase.initializeApp){try{firebase.initializeApp(FB
  CLOUD={auth:firebase.auth(),db,live:false,ready:false,busy:false,cid:Math.random().toString(36).slice(2,10),ver:{},last:{},n:0,unsub:null,sec:null}}catch(e){CLOUD=null}}
 const uemail=u=>String(u||'').trim().toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@rmprice.app';
 const authMsg=e=>{const c=(e&&e.code)||'';if(/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(c))return'Wrong username or password.';if(c==='auth/too-many-requests')return'Too many attempts. Please wait a few minutes and try again.';if(c==='auth/network-request-failed')return'No internet connection.';return'Sign-in failed: '+(e&&e.message||c||e)};
-function setCl(){const c=$('cl');if(!c)return;const on=!!(CLOUD&&CLOUD.live);c.style.display='inline-block';c.className='cld '+(on?'on':'off');const why=on?'Connected: live sync. Updates reach every device automatically.':(CLOUD?'Disconnected: cloud not reachable or not logged in. Showing data saved on this device.':(!window.RM_FIREBASE?'Cloud OFF: firebase-config.js not found on the server.':(!window.firebase?'Cloud OFF: lib/firebase-*-compat.js files not found on the server.':'Cloud OFF: firebase-config.js still has placeholder values or is invalid.')));c.title=why;c.onclick=()=>toast(why)}
+function setCl(){const c=$('cl');if(!c)return;const on=!!(CLOUD&&CLOUD.live);c.style.display='inline-block';c.className='cld '+(on?'on':'off');const why=on?'Connected: live sync. Updates reach every device automatically.':(CLOUD?'Disconnected: cloud not reachable or not logged in. Showing data saved on this device.':(!window.RM_FIREBASE?'Cloud OFF: firebase-config.js not found on the server.':(!window.firebase?'Cloud OFF: Firebase library could not load (check internet or ad-blocker blocking gstatic.com).':'Cloud OFF: firebase-config.js still has placeholder values or is invalid.')));c.title=why;c.onclick=()=>toast(why)}
 function localCache(){try{localStorage.setItem('rmpm.v1',JSON.stringify(STORE));localStorage.setItem('rmpm.cat.v1',JSON.stringify(CAT));localStorage.setItem('rmpm.ex.v1',JSON.stringify(EX));localStorage.setItem('rmpm.al.v1',JSON.stringify(ALIAS))}catch(e){}}
 function normStore(){STORE.forEach(o=>{o.item=cn(o.item,NMI);o.sup=cn(o.sup,NMV);o.unit=String(o.unit||'').trim().toLowerCase()})}
 async function cloudPull(k){const col=CLOUD.db.collection('rm');
